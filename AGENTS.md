@@ -137,6 +137,11 @@ Verification checklist before committing:
 - `.chezmoiexternal.toml` entries use `exact = true` and refresh weekly (`168h`), so chezmoi deletes anything in those
   directories that is not in the archive. powerlevel10k creates `.zwc` (zsh bytecode) files at runtime; they are
   listed in `.chezmoiignore` so they do not show up in `chezmoi status`. Do the same for any new runtime-generated file.
+- `dot_config/alacritty/alacritty.toml.tmpl` has OS-gated `[keyboard]` bindings for iTerm2 migrants: macOS gets
+  "natural text editing" (Cmd/Option + arrows/backspace) and `Cmd+Enter` fullscreen; Linux gets `Ctrl+Shift+N` plus tmux
+  bridges (`Ctrl+Shift+T/D/E/W/[/]` send the default `Ctrl+B` prefix sequences). Alacritty has native tabs on macOS only
+  and no splits anywhere. Key names follow winit (`ArrowLeft`, `Backspace`, `Enter`). Validate with
+  `alacritty --config-file <rendered> -e sleep 1` and read stderr.
 - `casa/dot_config/alacritty/alacritty.toml.1717842828309.bak` is a stray backup that gets deployed; it can be removed.
 - Node is pinned in `run_once_02__install_fnm.sh` (currently v24.15.0); bump it there.
 
