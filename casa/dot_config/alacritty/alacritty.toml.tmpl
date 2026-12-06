@@ -1,3 +1,4 @@
+[general]
 import = [
   "~/.config/alacritty/themes/Solarized-Dark.toml"
 ]
@@ -44,14 +45,15 @@ bindings = [
   { key = "Backspace", mods = "Alt", chars = "\u0017" },           # delete word
   { key = "Enter", mods = "Command", action = "ToggleFullscreen" },
 {{- else if eq .chezmoi.os "linux" }}
-  { key = "N", mods = "Control|Shift", action = "CreateNewWindow" },
+  # Linux bindings use evdev scancodes (physical keys), so they work in every keyboard layout (us/ua/ru).
+  # Scancodes: T=20 D=32 E=18 W=17 N=49 [=26 ]=27 (see /usr/include/linux/input-event-codes.h)
+  { key = 49, mods = "Control|Shift", action = "CreateNewWindow" }, # Ctrl+Shift+N
   # tmux: only meaningful inside a tmux session
-  { key = "T", mods = "Control|Shift", chars = "\u0002c" },        # new window (tab)
-  { key = "D", mods = "Control|Shift", chars = "\u0002%" },        # split vertically
-  { key = "E", mods = "Control|Shift", chars = "\u0002\"" },       # split horizontally
-  { key = "W", mods = "Control|Shift", chars = "\u0002x" },        # close pane
-  # Shift turns "]" / "[" into "}" / "{" and Alacritty matches the produced character, so bind those.
-  { key = "}", mods = "Control|Shift", chars = "\u0002n" },        # next window  (Ctrl+Shift+])
-  { key = "{", mods = "Control|Shift", chars = "\u0002p" },        # previous window (Ctrl+Shift+[)
+  { key = 20, mods = "Control|Shift", chars = "\u0002c" },         # Ctrl+Shift+T new window (tab)
+  { key = 32, mods = "Control|Shift", chars = "\u0002%" },         # Ctrl+Shift+D split vertically
+  { key = 18, mods = "Control|Shift", chars = "\u0002\"" },        # Ctrl+Shift+E split horizontally
+  { key = 17, mods = "Control|Shift", chars = "\u0002x" },         # Ctrl+Shift+W close pane
+  { key = 27, mods = "Control|Shift", chars = "\u0002n" },         # Ctrl+Shift+] next window
+  { key = 26, mods = "Control|Shift", chars = "\u0002p" },         # Ctrl+Shift+[ previous window
 {{- end }}
 ]

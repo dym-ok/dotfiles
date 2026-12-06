@@ -140,8 +140,11 @@ Verification checklist before committing:
 - `dot_config/alacritty/alacritty.toml.tmpl` has OS-gated `[keyboard]` bindings for iTerm2 migrants: macOS gets
   "natural text editing" (Cmd/Option + arrows/backspace) and `Cmd+Enter` fullscreen; Linux gets `Ctrl+Shift+N` plus tmux
   bridges (`Ctrl+Shift+T/D/E/W/[/]` send the default `Ctrl+B` prefix sequences). Alacritty has native tabs on macOS only
-  and no splits anywhere. Key names follow winit (`ArrowLeft`, `Backspace`, `Enter`). Validate with
-  `alacritty --config-file <rendered> -e sleep 1` and read stderr.
+  and no splits anywhere. The Linux bindings use **evdev scancodes** (`key = 20`, ...), not characters, so they work in
+  every keyboard layout (us/ua/ru) and ignore Shift changing `]` into `}`; look codes up in
+  `/usr/include/linux/input-event-codes.h`. Other key names follow winit (`ArrowLeft`, `Backspace`, `Enter`).
+  The colour scheme is `dot_config/alacritty/themes/Solarized-Dark.toml`, pulled in via `[general] import`.
+  Validate with `alacritty --config-file <rendered> -e sleep 1` and read stderr (it prints deprecation warnings).
 - `casa/dot_config/alacritty/alacritty.toml.1717842828309.bak` is a stray backup that gets deployed; it can be removed.
 - Node is pinned in `run_once_02__install_fnm.sh` (currently v24.15.0); bump it there.
 
