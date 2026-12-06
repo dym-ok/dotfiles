@@ -40,14 +40,19 @@
 [includeIf "gitdir{{ .chezmoi.pathListSeparator }}~/prj/oss/"]
   path = ~/.gitconfig-github
 
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "linux") -}}
 
+# Sign commits with the SSH key held in 1Password (the 1Password app must be installed).
 [gpg]
 	format = ssh
 
 [gpg "ssh"]
+{{- if eq .chezmoi.os "darwin" }}
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
-	allowedSignersFile = {{ .home }}/.config/git/allowed_signers
+{{- else }}
+	program = /opt/1Password/op-ssh-sign
+{{- end }}
+	allowedSignersFile = {{ .chezmoi.homeDir }}/.config/git/allowed_signers
 
 [commit]
 	gpgsign = true

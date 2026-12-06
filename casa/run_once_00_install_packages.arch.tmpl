@@ -1,64 +1,125 @@
-#!/bin/bash -e
+{{- /*
+  Arch-based Linux: CachyOS (primary target), Arch, EndeavourOS, Manjaro, ...
+  Detected via os-release: ID=arch, or ID_LIKE containing "arch" (CachyOS reports ID=cachyos, ID_LIKE=arch).
+  `get` is used because ID_LIKE is absent on plain Arch and a missing key is a template error.
+  Renders to nothing on every other OS, so chezmoi skips the script there.
 
-_isInstalled() {
-    pkg="$1"
-    if pacman -Qi "${pkg}" &> /dev/null; then
-        echo 0
-    else
-        echo 1
-    fi
-}
+  Keep the package set in step with the Ubuntu script and the Homebrew list on macOS.
+  Not installed here on purpose (handled elsewhere / OS specific):
+    - fnm, uv, micromamba, poetry, poethepoet: run_once_01 / run_once_02 install them
+    - rust, rust-analyzer: rustup + `rustup component add rust-analyzer` (run_once_after_setup_shell)
+    - docker-credential-helper(-ecr), casks (GUI apps), VS Code extensions: macOS only
+*/ -}}
+{{- $isArch := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $id := get .chezmoi.osRelease "id" | default "" -}}
+{{-   $idLike := get .chezmoi.osRelease "idLike" | default "" -}}
+{{-   $isArch = or (eq $id "arch") (contains "arch" $idLike) -}}
+{{- end -}}
+{{- if $isArch -}}
+#!/bin/bash
+set -euo pipefail
 
-_install() {
-    pkg="$1"
-    if [[ $(_isInstalled "${pkg}") -eq 0 ]]; then
-        echo "${pkg} is already installed."
-    else
-        sudo pacman -Syu --noconfirm "${pkg}"
-    fi
-}
-
-_installMany() {
-    toInstall=()
-    for pkg in "$@"; do
-        if [[ $(_isInstalled "${pkg}") -eq 0 ]]; then
-            echo "${pkg} is already installed."
-        else
-            toInstall+=("${pkg}")
-        fi
-    done
-
-    if [[ ${#toInstall[@]} -eq 0 ]]; then
-        echo "All packages are already installed."
-        return
-    fi
-
-    printf "Packages to install:\n%s\n" "${toInstall[@]}"
-    sudo pacman -Syu --noconfirm "${toInstall[@]}"
-}
-
-# List of packages (Arch naming conventions)
-packages=(
+# Official repositories (Arch naming; same tools as the Ubuntu and brew lists)
+repo_packages=(
+    # shell / editor / core CLI
     direnv
     eza
-    git
+    fd
     fzf
+    git
+    neovim
     ripgrep
     thefuck
-    python-pip
-    python-pipx
     tmux
     vim
-    neovim
     xclip
     zsh
+    # build + python + rust toolchains
     base-devel
-    curl
     bzip2
+    curl
     luarocks
-    fd
+    python-pip
+    python-pipx
+    rustup
+    # tools the Ubuntu/macOS setup gets from installer scripts or brew
+    aws-cli-v2
+    kitty
+    lazygit
+    starship
+    zoxide
+    # extra CLI tools from the Homebrew list
+    actionlint
+    bat
+    cmake
+    colordiff
+    github-cli
+    gnupg
+    jq
+    lua
+    luajit
+    lynx
+    minicom
+    neovide
+    protobuf
+    ruby
+    wget
+    yq
 )
 
-{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") }}
-_installMany "${packages[@]}"
-{{ end }}
+# AUR (needs paru or yay; CachyOS ships paru)
+aur_packages=(
+    1password
+    1password-cli
+    aws-iam-authenticator-bin
+    aws-sso-util
+    ookla-speedtest-bin
+)
+
+_missing() {
+    local pkg
+    for pkg in "$@"; do
+        if pacman -Qq "${pkg}" &>/dev/null; then
+            echo "${pkg} is already installed." >&2
+        else
+            echo "${pkg}"
+        fi
+    done
+}
+
+_installRepo() {
+    local toInstall
+    mapfile -t toInstall < <(_missing "$@")
+    if [[ ${#toInstall[@]} -eq 0 ]]; then
+        echo "All repository packages are already installed."
+        return
+    fi
+    printf "Repository packages to install:\n%s\n" "${toInstall[@]}"
+    sudo pacman -Syu --needed --noconfirm "${toInstall[@]}"
+}
+
+_installAur() {
+    local toInstall helper
+    mapfile -t toInstall < <(_missing "$@")
+    if [[ ${#toInstall[@]} -eq 0 ]]; then
+        echo "All AUR packages are already installed."
+        return
+    fi
+    if command -v paru &>/dev/null; then
+        helper=(paru --skipreview)
+    elif command -v yay &>/dev/null; then
+        helper=(yay)
+    else
+        echo "WARNING: no AUR helper (paru/yay) found; install manually: ${toInstall[*]}" >&2
+        return
+    fi
+    printf "AUR packages to install:\n%s\n" "${toInstall[@]}"
+    # AUR builds can fail; do not abort the rest of the setup.
+    "${helper[@]}" -S --needed --noconfirm "${toInstall[@]}" ||
+        echo "WARNING: some AUR packages failed to install: ${toInstall[*]}" >&2
+}
+
+_installRepo "${repo_packages[@]}"
+_installAur "${aur_packages[@]}"
+{{ end -}}

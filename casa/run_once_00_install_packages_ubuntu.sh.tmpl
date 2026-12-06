@@ -1,79 +1,89 @@
-#!/bin/bash -e
+{{- /*
+  Debian-based Linux (Ubuntu primary). Detected via os-release: ID=debian, or ID_LIKE containing "debian".
+  `get` is used because ID_LIKE is absent on plain Debian and a missing key is a template error.
+  Renders to nothing on every other OS, so chezmoi skips the script there.
+  Keep the package set in step with the Arch script and the Homebrew list on macOS.
+*/ -}}
+{{- $isDebian := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $id := get .chezmoi.osRelease "id" | default "" -}}
+{{-   $idLike := get .chezmoi.osRelease "idLike" | default "" -}}
+{{-   $isDebian = or (eq $id "debian") (contains "debian" $idLike) -}}
+{{- end -}}
+{{- if $isDebian -}}
+#!/bin/bash
+set -euo pipefail
+
 _isInstalled() {
-  local pkg="$1"
-  if dpkg -s "$pkg" &> /dev/null; then
-    echo 0
-  else
-    echo 1
-  fi
+  dpkg -s "$1" &>/dev/null
 }
 
 _registerRepos() {
-	sudo mkdir -p /etc/apt/keyrings
-	sudo apt update && sudo apt install -y gpg
-  if [[ ! -f /etc/apt/sources.list.d/1password.list ]]; then
-    # download keyrings
+  local dpkgArch
+  dpkgArch="$(dpkg --print-architecture)"
+
+  sudo mkdir -p /etc/apt/keyrings
+  sudo apt update && sudo apt install -y gpg wget
+
+  if [[ ! -f /etc/apt/sources.list.d/gierens.list ]]; then
     wget -qO- https://raw.githubusercontent.com/eza-community/eza/main/deb.asc |
-      sudo gpg --dearmor -o /etc/apt/keyrings/gierens.gpg
-    wget -qO- https://downloads.1password.com/linux/keys/1password.asc \
-      | sudo gpg --dearmor --output /etc/apt/keyrings/1password-archive-keyring.gpg
+      sudo gpg --dearmor --yes -o /etc/apt/keyrings/gierens.gpg
     echo "deb [signed-by=/etc/apt/keyrings/gierens.gpg] http://deb.gierens.de stable main" |
       sudo tee /etc/apt/sources.list.d/gierens.list
-    echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main' \
-      | sudo tee /etc/apt/sources.list.d/1password.list
-    sudo chmod 644 /etc/apt/keyrings/*.gpg /etc/apt/sources.list.d/*.list
-    sudo apt update
   fi
-}
 
-_install() {
-	package="$1"
+  if [[ ! -f /etc/apt/sources.list.d/1password.list ]]; then
+    wget -qO- https://downloads.1password.com/linux/keys/1password.asc |
+      sudo gpg --dearmor --yes --output /etc/apt/keyrings/1password-archive-keyring.gpg
+    echo "deb [arch=${dpkgArch} signed-by=/etc/apt/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/${dpkgArch} stable main" |
+      sudo tee /etc/apt/sources.list.d/1password.list
+  fi
 
-	if [[ $(_isInstalled "${package}") == 0 ]]; then
-		echo "${package} is already installed."
-	else
-		sudo apt install -y "${package}"
-	fi
+  sudo chmod 644 /etc/apt/keyrings/*.gpg /etc/apt/sources.list.d/*.list
+  sudo apt update
 }
 
 _postInstall() {
-	if [[ ! -f ~/.local/bin/fd ]]; then
-		ln -s $(which fdfind) ~/.local/bin/fd
-	fi
+  mkdir -p ~/.local/bin
+  if [[ ! -e ~/.local/bin/fd ]] && command -v fdfind &>/dev/null; then
+    ln -s "$(command -v fdfind)" ~/.local/bin/fd
+  fi
 }
 
 _installMany() {
-	toInstall=()
+  local toInstall=() pkg
+  for pkg in "$@"; do
+    if _isInstalled "${pkg}"; then
+      echo "${pkg} is already installed."
+    else
+      toInstall+=("${pkg}")
+    fi
+  done
 
-	for pkg; do
-		if [[ $(_isInstalled "${pkg}") == 0 ]]; then
-			echo "${pkg} is already installed."
-			continue
-		fi
-		toInstall+=("${pkg}")
-	done
-
-	if [[ "${toInstall[@]}" == "" ]]; then
-		echo "All packages are already installed"
-		return
-	fi
-	printf "Packages not installed:\n%s\n" "${toInstall[@]}"
-	_registerRepos
-	sudo apt install -y "${toInstall[@]}"
-
-	_postInstall
+  if [[ ${#toInstall[@]} -eq 0 ]]; then
+    echo "All packages are already installed"
+    return
+  fi
+  printf "Packages not installed:\n%s\n" "${toInstall[@]}"
+  _registerRepos
+  sudo apt install -y "${toInstall[@]}"
 }
 
-packages=("direnv" "eza" "git" "fzf" "ripgrep" "thefuck"
-	"python3-pip" "tmux" "vim" "neovim" "xclip" "zsh" "build-essential"
-	"curl" "bzip2" "luarocks" "fd-find" "pipx" "1password" "rustup")
-
-{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.idLike "debian")  -}}
+packages=(
+  direnv eza git fzf ripgrep thefuck
+  python3-pip pipx tmux vim neovim xclip zsh build-essential
+  curl bzip2 luarocks fd-find
+  1password 1password-cli rustup
+)
 
 _installMany "${packages[@]}"
-source /etc/lsb-release
-if [[ "$DISTRIB_CODENAME" == "noble" ]]; then
-	_installMany "python3-zombie-imp"
-fi
+_postInstall
 
+# python3-zombie-imp is only needed (and only exists) on Ubuntu 24.04 "noble"
+if [[ -f /etc/lsb-release ]]; then
+  source /etc/lsb-release
+  if [[ "${DISTRIB_CODENAME:-}" == "noble" ]]; then
+    _installMany "python3-zombie-imp"
+  fi
+fi
 {{ end -}}

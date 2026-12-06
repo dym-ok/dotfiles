@@ -1,6 +1,8 @@
 #!/usr/bin/env zsh
 
 set -efo pipefail
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+
 if [[ ! -d "$HOME/.uvenv/pynvim" ]]; then
   uv venv "$HOME/.uvenv/pynvim" --python 3.12
   source "$HOME/.uvenv/pynvim/bin/activate"
@@ -26,20 +28,30 @@ if [[ -n "$DISPLAY" || -n "$WAYLAND_DISPLAY" ]]; then
 	fc-cache -fv
 fi
 
+# aws, lazygit, zoxide, starship and kitty come from pacman on Arch/CachyOS (see run_once_00_install_packages.arch.tmpl);
+# the installers below cover Ubuntu/Debian and anything else.
+case "$(uname -m)" in
+	x86_64) AWS_ARCH=x86_64; LAZYGIT_ARCH=x86_64 ;;
+	aarch64 | arm64) AWS_ARCH=aarch64; LAZYGIT_ARCH=arm64 ;;
+	*) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
 if [[ "$(type aws)" == "aws not found" ]]; then
-	curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/var/tmp/awscliv2.zip"
-	pushd /var/tmp/
-	unzip awscliv2.zip
-	sudo ./aws/install
-	popd
+	AWS_TMP="$(mktemp -d)"
+	curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}.zip" -o "${AWS_TMP}/awscliv2.zip"
+	unzip -q "${AWS_TMP}/awscliv2.zip" -d "${AWS_TMP}"
+	sudo "${AWS_TMP}/aws/install"
+	rm -rf "${AWS_TMP}"
 fi
 
 # install lazygit
 if [[ "$(type lazygit)" == "lazygit not found" ]]; then
 	LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')
-	curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
-	tar xf lazygit.tar.gz lazygit
-	sudo install lazygit /usr/local/bin
+	LAZYGIT_TMP="$(mktemp -d)"
+	curl -fsSL -o "${LAZYGIT_TMP}/lazygit.tar.gz" "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_${LAZYGIT_ARCH}.tar.gz"
+	tar xf "${LAZYGIT_TMP}/lazygit.tar.gz" -C "${LAZYGIT_TMP}" lazygit
+	sudo install "${LAZYGIT_TMP}/lazygit" /usr/local/bin
+	rm -rf "${LAZYGIT_TMP}"
 fi
 
 {{ else if eq .chezmoi.os "darwin" -}}
@@ -61,7 +73,11 @@ if [[ "$(type kitty)" == "kitty not found" ]]; then
 fi
 
 if [[ "$(type rustup)" == "rustup not found" ]]; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+fi
+# rustup from a distro package ships without a toolchain
+if ! rustup show active-toolchain >/dev/null 2>&1; then
+	rustup default stable
 fi
 # install rust-analyzer
 if [[ "$(type rust-analyzer)" == "rust-analyzer not found" ]]; then
