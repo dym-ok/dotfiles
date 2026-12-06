@@ -6,7 +6,7 @@
 
   Keep the package set in step with the Ubuntu script and the Homebrew list on macOS.
   Not installed here on purpose (handled elsewhere / OS specific):
-    - fnm, uv, micromamba, poetry, poethepoet: run_once_01 / run_once_02 install them
+    - fnm, micromamba, poethepoet: run_once_01 / run_once_02 install them
     - rust, rust-analyzer: rustup + `rustup component add rust-analyzer` (run_once_after_setup_shell)
     - docker-credential-helper(-ecr), casks (GUI apps), VS Code extensions: macOS only
 */ -}}
@@ -43,6 +43,7 @@ repo_packages=(
     python-pip
     python-pipx
     rustup
+    uv
     # tools the Ubuntu/macOS setup gets from installer scripts or brew
     aws-cli-v2
     kitty

@@ -57,7 +57,7 @@ DISABLE_AUTO_UPDATE="true"
 
 {{ if eq .chezmoi.os "darwin" -}}
 plugins=(
-  1password git aws docker eza macos brew gh npm yarn iterm2 jira sublime python poetry pre-commit thefuck zoxide
+  1password git aws docker eza macos brew gh npm yarn iterm2 jira sublime python pre-commit thefuck zoxide
 )
 
 function date2epoch() {
@@ -79,7 +79,7 @@ function brew_find_pkg {
 
 {{ if eq .chezmoi.os "linux" -}}
 plugins=(
-  1password git aws docker eza npm yarn python poetry thefuck zoxide 
+  1password git aws docker eza npm yarn python thefuck zoxide
 )
 {{ end -}}
 
@@ -177,14 +177,12 @@ alias got=git
 alias okta-renew="aws-sso-util logout && aws-sso-util login"
 alias v=nvim
 alias vim=nvim
-alias poem="poetry run nvim"
 alias prj="cd ~/prj"
 alias zshconfig="chezmoi edit ~/.zshrc --apply && exec $SHELL"
 alias urldecode='python3 -c "import sys, urllib.parse as ul; \
     print(ul.unquote_plus(sys.argv[1]))"'
 alias urlencode='python3 -c "import sys, urllib.parse as ul; \
     print (ul.quote_plus(sys.argv[1]))"'
-alias fix-poetry-lock="git restore --staged poetry.lock; git co poetry.lock; poetry lock && git add poetry.lock && git rebase --continue"
 alias docker=podman
 alias gdiff="git diff --color-words --word-diff-regex='[^[:space:]]+'"
 {{ if eq .chezmoi.os "darwin" -}}

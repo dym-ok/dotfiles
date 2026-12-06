@@ -42,7 +42,7 @@ casa/
     alacritty/ direnv/ git/ private_karabiner/
   run_once_00_install_packages.arch.tmpl        pacman + AUR (paru/yay) packages (CachyOS/Arch)
   run_once_00_install_packages_ubuntu.sh.tmpl   apt packages + extra apt repos (Ubuntu/Debian)
-  run_once_01_install_python.sh                 micromamba, poetry, poethepoet, uv
+  run_once_01_install_python.sh                 micromamba, uv (fallback installer), poethepoet (poetry was dropped)
   run_once_02__install_fnm.sh                   fnm + a pinned Node version
   run_once_after_setup_shell.sh.tmpl            pynvim venv, zoxide, starship, fonts, awscli, lazygit, kitty, rustup;
                                                 macOS `defaults write` tweaks
@@ -157,7 +157,8 @@ Tools that every OS gets, through whichever route is native:
 | zoxide, starship, lazygit, kitty, aws cli | pacman | `run_once_after_setup_shell` installers | zoxide/lazygit via brew; others via installers |
 | 1Password app + `op` CLI | AUR `1password`, `1password-cli` | apt `1password`, `1password-cli` | casks |
 | rust toolchain | `rustup` pkg, then `rustup default stable` + `rust-analyzer` component in setup script | `rustup` pkg, same | brew `rust`, `rust-analyzer` |
-| fnm, uv, micromamba, poetry, poe | `run_once_01/02` (all Linux) | same | fnm via brew |
+| uv | pacman `uv` | `run_once_01` installer | brew `uv` |
+| fnm, micromamba, poe | `run_once_01/02` (all Linux) | same | fnm via brew |
 | `fd`, `pipx` | `fd`, `python-pipx` | `fd-find` (symlinked to `~/.local/bin/fd`), `pipx` | `fd`, `pipx` |
 
 Deliberately **not** mirrored on Linux: macOS casks (GUI apps), VS Code extensions, `docker-credential-helper*`,
