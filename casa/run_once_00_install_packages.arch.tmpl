@@ -95,7 +95,7 @@ _installRepo() {
         echo "All repository packages are already installed."
         return
     fi
-    printf "Repository packages to install:\n%s\n" "${toInstall[@]}"
+    echo "Repository packages to install: ${toInstall[*]}"
     sudo pacman -Syu --needed --noconfirm "${toInstall[@]}"
 }
 
@@ -114,7 +114,7 @@ _installAur() {
         echo "WARNING: no AUR helper (paru/yay) found; install manually: ${toInstall[*]}" >&2
         return
     fi
-    printf "AUR packages to install:\n%s\n" "${toInstall[@]}"
+    echo "AUR packages to install: ${toInstall[*]}"
     # AUR builds can fail; do not abort the rest of the setup.
     "${helper[@]}" -S --needed --noconfirm "${toInstall[@]}" ||
         echo "WARNING: some AUR packages failed to install: ${toInstall[*]}" >&2
