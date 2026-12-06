@@ -1,8 +1,3 @@
-# Added by OrbStack: 'orb' SSH host for Linux machines
-# This only works if it's at the top of ssh_config (before any Host blocks).
-# Comment this line if you don't want it to be added again.
-Include ~/.orbstack/ssh/config
-
 Host *.dask.host
   IdentityAgent SSH_AUTH_SOCK
 
@@ -12,18 +7,20 @@ Host *
 {{ end -}}
 
 {{ if eq .chezmoi.os "darwin" -}}
+Host github.com
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
 Host *
 	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 {{ end -}}
 
   
-Host boombox
-  HostName boom.box4.me
-  User dym
 
-Host ob1
-  Hostname ob1.box4.me
-  User dym
+Host armstrong
+  Hostname armstrong.box4.me
+  Port 42122
+  User ubuntu
 
 Host pinky
   HostName sync.box4.me
