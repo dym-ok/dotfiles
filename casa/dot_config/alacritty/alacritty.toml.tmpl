@@ -50,7 +50,8 @@ bindings = [
   { key = "D", mods = "Control|Shift", chars = "\u0002%" },        # split vertically
   { key = "E", mods = "Control|Shift", chars = "\u0002\"" },       # split horizontally
   { key = "W", mods = "Control|Shift", chars = "\u0002x" },        # close pane
-  { key = "]", mods = "Control|Shift", chars = "\u0002n" },        # next window
-  { key = "[", mods = "Control|Shift", chars = "\u0002p" },        # previous window
+  # Shift turns "]" / "[" into "}" / "{" and Alacritty matches the produced character, so bind those.
+  { key = "}", mods = "Control|Shift", chars = "\u0002n" },        # next window  (Ctrl+Shift+])
+  { key = "{", mods = "Control|Shift", chars = "\u0002p" },        # previous window (Ctrl+Shift+[)
 {{- end }}
 ]
