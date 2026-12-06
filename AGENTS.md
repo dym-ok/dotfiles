@@ -134,8 +134,9 @@ Verification checklist before committing:
   starship are initialized in `dot_zshrc.tmpl`.
 - `dot_config/private_karabiner/` is macOS-only software but is **not** OS-gated in `.chezmoiignore`, so it is also
   deployed on Linux (harmless). If this matters, add an OS conditional to `.chezmoiignore`.
-- `.chezmoiexternal.toml` entries use `exact = true` and refresh weekly (`168h`). `chezmoi status` therefore reports
-  `.zwc` files under `.powerlevel10k/` (zsh bytecode created at runtime) as pending deletes; that is expected noise.
+- `.chezmoiexternal.toml` entries use `exact = true` and refresh weekly (`168h`), so chezmoi deletes anything in those
+  directories that is not in the archive. powerlevel10k creates `.zwc` (zsh bytecode) files at runtime; they are
+  listed in `.chezmoiignore` so they do not show up in `chezmoi status`. Do the same for any new runtime-generated file.
 - `casa/dot_config/alacritty/alacritty.toml.1717842828309.bak` is a stray backup that gets deployed; it can be removed.
 - Node is pinned in `run_once_02__install_fnm.sh` (currently v24.15.0); bump it there.
 
