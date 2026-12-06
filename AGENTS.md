@@ -23,7 +23,7 @@ per-OS directories and no OS-suffixed filenames that chezmoi understands.
 ## Layout
 
 `.chezmoiroot` contains `casa`, so **the chezmoi source directory is `casa/`**, not the repository root.
-Files at the root (`README.md`, `AGENTS.md`, `.gitignore`, `.chezmoiroot`) are repo metadata and are never
+Files at the root (`README.md`, `AGENTS.md`, `.chezmoiroot`) are repo metadata and are never
 deployed to `$HOME`.
 
 ```
@@ -85,7 +85,7 @@ in `dot_zprofile.tmpl` (API keys), `private_dot_gitconfig.tmpl` and `dot_config/
   or `chezmoi execute-template < casa/dot_zprofile.tmpl` in a context where output is logged or shared. To check
   that a secret-bearing template still renders, discard stdout: `chezmoi execute-template < FILE >/dev/null`.
 - Never paste a literal key/token into a template. Add a new `onepasswordRead` reference instead.
-- `.gitignore` only excludes `.aider*`. Do not leave rendered files or `.env`-style files in the repo.
+- Do not leave rendered files or `.env`-style files in the repo.
 
 ## Working on the repo
 
@@ -125,7 +125,6 @@ Verification checklist before committing:
   `chezmoi re-add` will not update it; edit the source file.
 - `lazy-lock.json` and `lazyvim.json` are rewritten by Neovim itself (`:Lazy update`, `:LazyExtras`). After doing that on
   a machine, bring them back with `chezmoi re-add ~/.config/nvim/lazy-lock.json ~/.config/nvim/lazyvim.json`.
-- The Aider keymaps in `keymaps.lua` call `AiderOpen`/`AiderBackground`, which are not defined in this repo.
 - `colorscheme.lua` is the single place to set the colorscheme.
 
 ### Other notes
