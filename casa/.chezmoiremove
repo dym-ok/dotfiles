@@ -1,0 +1,4 @@
+# powerlevel10k was replaced by starship; chezmoi deletes these from $HOME on apply.
+# Safe to delete this file once every machine has been applied.
+.p10k.zsh
+.powerlevel10k

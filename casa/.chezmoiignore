@@ -1,4 +1,2 @@
 .oh-my-zsh/cache/
 .oh-my-zsh/.git
-.powerlevel10k/**/*.zwc
-.powerlevel10k/*.zwc
