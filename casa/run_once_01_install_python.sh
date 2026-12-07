@@ -1,17 +1,6 @@
 #!/usr/bin/env zsh
 set -efo pipefail
 
-if [[ "$(type micromamba)" == "micromamba not found" ]]; then
-	echo "installing micromamba"
-	"${SHELL}" <(curl -L micro.mamba.pm/install.sh)
-	micromamba shell init -s zsh -p "$HOME/micromamba"
-
-else
-	echo "micromamba already installed"
-fi
-
-# uv replaces poetry. Distro/brew packages provide it where available (see the package scripts);
-# the installer is the fallback (Ubuntu).
 export PATH="$HOME/.local/bin:$PATH"
 if [[ "$(type uv)" == "uv not found" ]]; then
   echo "installing uv"
