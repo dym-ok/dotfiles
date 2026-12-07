@@ -1,2 +1,8 @@
 .oh-my-zsh/cache/
 .oh-my-zsh/.git
+{{ if ne .chezmoi.os "darwin" }}
+.config/kitty/os-macos.conf
+{{ end }}
+{{ if ne .chezmoi.os "linux" }}
+.config/kitty/os-linux.conf
+{{ end }}
