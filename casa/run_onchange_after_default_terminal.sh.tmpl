@@ -1,0 +1,20 @@
+{{- /*
+  Make Alacritty the handler for "open a terminal" on Arch-based Linux (COSMIC Files, COSMIC Settings).
+  mimeapps.list holds many unrelated defaults, so only these two entries are set instead of managing the file.
+  Super+T and Terminal=true apps: dot_config/cosmic/.../system_actions. GLib apps: dot_config/xdg-terminals.list.
+*/ -}}
+{{- $isArch := false -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $id := get .chezmoi.osRelease "id" | default "" -}}
+{{-   $idLike := get .chezmoi.osRelease "idLike" | default "" -}}
+{{-   $isArch = or (eq $id "arch") (contains "arch" $idLike) -}}
+{{- end -}}
+{{- if $isArch -}}
+#!/bin/bash
+set -euo pipefail
+
+if command -v gio >/dev/null && [[ -f /usr/share/applications/Alacritty.desktop ]]; then
+    gio mime x-scheme-handler/terminal Alacritty.desktop >/dev/null
+    gio mime application/x-terminal-emulator Alacritty.desktop >/dev/null
+fi
+{{- end }}

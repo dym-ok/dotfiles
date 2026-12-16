@@ -1,0 +1,26 @@
+{
+    (
+        modifiers: [Ctrl, Shift],
+        key: "D",
+    ): PaneSplitVertical,
+    (
+        modifiers: [Ctrl, Shift],
+        key: "E",
+    ): PaneSplitHorizontal,
+    (
+        modifiers: [Ctrl, Shift],
+        key: "}",
+    ): TabNext,
+    (
+        modifiers: [Ctrl, Shift],
+        key: "]",
+    ): TabNext,
+    (
+        modifiers: [Ctrl, Shift],
+        key: "{",
+    ): TabPrev,
+    (
+        modifiers: [Ctrl, Shift],
+        key: "[",
+    ): TabPrev,
+}

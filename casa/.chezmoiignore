@@ -6,3 +6,20 @@
 {{ if ne .chezmoi.os "linux" }}
 .config/kitty/os-linux.conf
 {{ end }}
+
+# COSMIC desktop is Linux-only
+{{ if ne .chezmoi.os "linux" }}
+.config/cosmic/
+{{ end }}
+
+# Alacritty as default terminal: only on Arch-based Linux, where the package script installs it
+{{- $isArch := false }}
+{{- if eq .chezmoi.os "linux" }}
+{{-   $id := get .chezmoi.osRelease "id" | default "" }}
+{{-   $idLike := get .chezmoi.osRelease "idLike" | default "" }}
+{{-   $isArch = or (eq $id "arch") (contains "arch" $idLike) }}
+{{- end }}
+{{- if not $isArch }}
+.config/xdg-terminals.list
+.config/cosmic/com.system76.CosmicSettings.Shortcuts/
+{{- end }}

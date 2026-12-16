@@ -41,6 +41,7 @@ casa/
   dot_config/
     nvim/                    LazyVim-based Neovim config (lua/config, lua/plugins, lazy-lock.json, lazyvim.json)
     alacritty/ direnv/ git/ private_karabiner/
+    cosmic/                  COSMIC Terminal settings, one file per key (Linux only, mirrors alacritty/)
   run_once_00_install_packages.arch.tmpl        pacman + AUR (paru/yay) packages (CachyOS/Arch)
   run_once_00_install_packages_ubuntu.sh.tmpl   apt packages + extra apt repos (Ubuntu/Debian)
   run_once_01_install_python.sh                 micromamba, uv (fallback installer), poethepoet (poetry was dropped)
@@ -146,6 +147,15 @@ Verification checklist before committing:
   `/usr/include/linux/input-event-codes.h`. Other key names follow winit (`ArrowLeft`, `Backspace`, `Enter`).
   The colour scheme is `dot_config/alacritty/themes/Solarized-Dark.toml`, pulled in via `[general] import`.
   Validate with `alacritty --config-file <rendered> -e sleep 1` and read stderr (it prints deprecation warnings).
+- `dot_config/cosmic/com.system76.CosmicTerm/v1/` mirrors the Alacritty setup; keep the two in step. The files are RON
+  without a trailing newline, as COSMIC writes them. COSMIC rewrites them when you change settings in its UI, so bring
+  changes back with `chezmoi re-add`. The font must be a `Mono` Nerd Font variant (others are not listed). Shortcuts
+  match the logical key, so bracket bindings list both `]` and `}`.
+- Alacritty is the default terminal on Arch-based Linux, set in three places because different apps look in different
+  ones: `dot_config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/system_actions` (Super+T, COSMIC app menus),
+  `dot_config/xdg-terminals.list` (GLib apps, through `xdg-terminal-exec`) and
+  `run_onchange_after_default_terminal.sh.tmpl` (`x-scheme-handler/terminal` in `mimeapps.list`). `.chezmoiignore`
+  skips the first two elsewhere. CachyOS Hello and Kernel Manager already try Alacritty first.
 - `casa/dot_config/alacritty/alacritty.toml.1717842828309.bak` is a stray backup that gets deployed; it can be removed.
 - Node is pinned in `run_once_02__install_fnm.sh` (currently v24.15.0); bump it there.
 
@@ -165,6 +175,7 @@ Tools that every OS gets, through whichever route is native:
 | Tool | CachyOS | Ubuntu | macOS |
 | --- | --- | --- | --- |
 | zoxide, starship, lazygit, kitty, aws cli | pacman | `run_once_after_setup_shell` installers | zoxide/lazygit via brew; others via installers |
+| alacritty + `xdg-terminal-exec` | pacman | not installed (default-terminal setup is Arch-only) | not installed |
 | 1Password app + `op` CLI | AUR `1password`, `1password-cli` | apt `1password`, `1password-cli` | casks |
 | rust toolchain | `rustup` pkg, then `rustup default stable` + `rust-analyzer` component in setup script | `rustup` pkg, same | brew `rust`, `rust-analyzer` |
 | uv | pacman `uv` | `run_once_01` installer | brew `uv` |
